@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Towers;
+using UnityEngine;
 
 public class CannonTower : MonoBehaviour
 {
@@ -6,10 +7,13 @@ public class CannonTower : MonoBehaviour
     public float m_range = 4f;
     public CannonProjectile m_projectilePrefab;
     public Transform m_shootPoint;
-
+    
+    [SerializeField] private float _projectileSpeed;
+    [SerializeField] private float _rotationSpeed;
+    [SerializeField] private ETowerState _towerState;
+    
     private float _lastShotTime = -0.5f;
     private Vector3 _predictedPos;
-    private float _projectileSpeed = 15;
     private Monster _monster;
 
     private void FixedUpdate()
@@ -36,7 +40,17 @@ public class CannonTower : MonoBehaviour
     private Vector3 AimTarget()
     {
         var predictedPosition = GetPredictedPosition(_monster);
-        gameObject.transform.LookAt(predictedPosition);
+        
+        var direction = predictedPosition - transform.position;
+
+        var targetRotation = Quaternion.LookRotation(direction);
+
+        transform.rotation = Quaternion.RotateTowards(
+            transform.rotation, 
+            targetRotation, 
+            _rotationSpeed * Time.fixedDeltaTime
+        );
+        
         return predictedPosition;
     }
 
@@ -45,6 +59,7 @@ public class CannonTower : MonoBehaviour
         var cannon = Instantiate(m_projectilePrefab, m_shootPoint.position, m_shootPoint.rotation);
         cannon.SetTargetPosition(predictedPosition);
         cannon.SetSpeed(_projectileSpeed);
+        cannon.SetState(_towerState);
     }
     
     private Monster GetNewTarget()
