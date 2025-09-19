@@ -4,13 +4,14 @@ public class SimpleTower : MonoBehaviour
 {
     public float m_shootInterval = 0.5f;
     public float m_range = 4f;
-    public GameObject m_projectilePrefab;
+    
+    [SerializeField] private GuidedProjectile _projectilePrefab;
 
     private float _lastShotTime = -0.5f;
 
     void Update()
     {
-        if (m_projectilePrefab == null)
+        if (_projectilePrefab == null)
             return;
 
         foreach (var monster in FindObjectsOfType<Monster>())
@@ -21,11 +22,10 @@ public class SimpleTower : MonoBehaviour
             if (_lastShotTime + m_shootInterval > Time.time)
                 continue;
 
-            // shot
             var projectile =
-                Instantiate(m_projectilePrefab, transform.position + Vector3.up * 1.5f, Quaternion.identity);
-            var projectileBeh = projectile.GetComponent<GuidedProjectile>();
-            projectileBeh.m_target = monster.gameObject;
+                Instantiate(_projectilePrefab, transform.position + Vector3.up * 1.5f, Quaternion.identity);
+            projectile.SetTarget(monster.transform.position);
+            projectile.SetSpeed(0.15f);
 
             _lastShotTime = Time.time;
         }

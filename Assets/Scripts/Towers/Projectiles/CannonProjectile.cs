@@ -1,22 +1,17 @@
 ﻿using Towers;
+using Towers.Projectiles;
 using UnityEngine;
 
-public class CannonProjectile : MonoBehaviour
+public class CannonProjectile : BaseProjectile
 {
     [SerializeField] private float _flightTime = 1f;
     [SerializeField] private float _gravity = 9.81f;
     
     private float _speed;
-    private int _damage = 7;
     private Vector3 _targetPosition;
     private ETowerState _towerState;
     private float _currentVx, _currentVy, _currentVz;
     private bool _isParabolicInitialized = false;
-
-    public void SetTargetPosition(Vector3 position)
-    {
-        _targetPosition = position;
-    }
 
     private void FixedUpdate()
     {
@@ -52,30 +47,19 @@ public class CannonProjectile : MonoBehaviour
                 break;
         }
     }
-
-    void OnTriggerEnter(Collider other)
-    {
-        var monster = other.gameObject.GetComponent<Monster>();
-        if (monster == null)
-            return;
-
-        monster.m_hp -= _damage;
-        Debug.Log("Попал");
-        if (monster.m_hp <= 0)
-        {
-            Destroy(monster.gameObject);
-        }
-
-        Destroy(gameObject);
-    }
-
-    public void SetSpeed(float projectileSpeed)
+    
+    public override void SetSpeed(float projectileSpeed)
     {
         _speed = projectileSpeed;
     }
 
-    public void SetState(ETowerState towerState)
+    public override void SetState(ETowerState towerState)
     {
         _towerState = towerState;
+    }
+
+    public override void SetTarget(Vector3 target)
+    {
+        _targetPosition = target;
     }
 }

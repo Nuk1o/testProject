@@ -1,4 +1,5 @@
 ﻿using Towers;
+using Towers.Projectiles;
 using UnityEngine;
 
 public class CannonTower : MonoBehaviour
@@ -57,7 +58,7 @@ public class CannonTower : MonoBehaviour
     private void ShootToTarget(Vector3 predictedPosition)
     {
         var cannon = Instantiate(m_projectilePrefab, m_shootPoint.position, m_shootPoint.rotation);
-        cannon.SetTargetPosition(predictedPosition);
+        cannon.SetTarget(predictedPosition);
         cannon.SetSpeed(_projectileSpeed);
         cannon.SetState(_towerState);
     }

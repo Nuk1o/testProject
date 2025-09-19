@@ -29,9 +29,14 @@ public class Monster : MonoBehaviour
 
         if (Vector3.Distance(transform.position, m_moveTarget.transform.position) <= m_reachDistance)
         {
-            Destroy(gameObject);
+            gameObject.SetActive(false);
             return;
         }
+    }
+
+    public void ResetToDefault()
+    {
+        m_hp = m_maxHP;
     }
 
     private void FixedUpdate()

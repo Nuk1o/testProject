@@ -1,28 +1,55 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 public class Spawner : MonoBehaviour
 {
-    public float m_interval = 3;
-    public GameObject m_moveTarget;
-    public FlyingShield m_flyingShieldPrefab;
+    [SerializeField] private float _spawnInterval = 3f;
+    [SerializeField] private GameObject _moveTarget;
+    [SerializeField] private Monster _enemyPrefab;
+    [SerializeField] private int _poolSize = 10;
 
-    private float _lastSpawn = -1;
+    private float _lastSpawnTime = -1f;
+    private readonly List<Monster> _enemyPool = new List<Monster>();
 
-    void Update()
+    private void Awake()
     {
-        if (Time.time > _lastSpawn + m_interval)
+        for (int i = 0; i < _poolSize; i++)
         {
-            var newMonster = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            var r = newMonster.AddComponent<Rigidbody>();
-            r.useGravity = false;
-            newMonster.transform.position = transform.position;
-            var monsterBeh = newMonster.AddComponent<Monster>();
-            monsterBeh.m_moveTarget = m_moveTarget;
-
-            if (m_flyingShieldPrefab != null)
-                Instantiate(m_flyingShieldPrefab, newMonster.transform);
-
-            _lastSpawn = Time.time;
+            var enemy = Instantiate(_enemyPrefab);
+            enemy.gameObject.SetActive(false);
+            _enemyPool.Add(enemy);
         }
+    }
+
+    private void Update()
+    {
+        if (Time.time < _lastSpawnTime + _spawnInterval) return;
+        
+        Monster enemy = GetEnemyFromPool();
+        if (enemy != null)
+        {
+            enemy.ResetToDefault();
+            enemy.transform.position = transform.position;
+            enemy.m_moveTarget = _moveTarget;
+            enemy.gameObject.SetActive(true);
+        }
+        
+        _lastSpawnTime = Time.time;
+    }
+
+    private Monster GetEnemyFromPool()
+    {
+        foreach (Monster enemy in _enemyPool)
+        {
+            if (!enemy.gameObject.activeInHierarchy)
+                return enemy;
+        }
+
+        return null;
+    }
+
+    public void ReturnToPool(GameObject enemy)
+    {
+        enemy.SetActive(false);
     }
 }
