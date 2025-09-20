@@ -12,7 +12,6 @@ namespace Towers.Projectiles
                 return;
             
             monster.TakeDamage(_damage);
-            Debug.Log($"Попал {monster.Health}");
             if (monster.Health <= 0)
             {
                 monster.Dead();

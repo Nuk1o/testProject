@@ -62,12 +62,10 @@ public class CannonTower : MonoBehaviour
     private Monster GetNewTarget()
     {
         var targets = FindObjectsOfType<Monster>();
-        Debug.Log($"Aboba {targets.Length}");
         foreach (var target in targets)
         {
             if (Vector3.Distance(transform.position, target.transform.position) > _range)
                 continue;
-            Debug.Log($"Получил моба {target.name}");
             return target;
         }
 
