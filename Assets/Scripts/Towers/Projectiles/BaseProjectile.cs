@@ -10,12 +10,12 @@ namespace Towers.Projectiles
             var monster = other.gameObject.GetComponent<Monster>();
             if (monster == null)
                 return;
-
-            monster.m_hp -= _damage;
-            Debug.Log($"Попал {monster.m_hp}");
-            if (monster.m_hp <= 0)
+            
+            monster.TakeDamage(_damage);
+            Debug.Log($"Попал {monster.Health}");
+            if (monster.Health <= 0)
             {
-                monster.gameObject.SetActive(false);
+                monster.Dead();
             }
 
             Destroy(gameObject);

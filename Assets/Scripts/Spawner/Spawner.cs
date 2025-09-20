@@ -30,7 +30,7 @@ public class Spawner : MonoBehaviour
         {
             enemy.ResetToDefault();
             enemy.transform.position = transform.position;
-            enemy.m_moveTarget = _moveTarget;
+            enemy.SetMoveTarget(_moveTarget.transform.position);
             enemy.gameObject.SetActive(true);
         }
         
@@ -39,17 +39,12 @@ public class Spawner : MonoBehaviour
 
     private Monster GetEnemyFromPool()
     {
-        foreach (Monster enemy in _enemyPool)
+        foreach (var enemy in _enemyPool)
         {
             if (!enemy.gameObject.activeInHierarchy)
                 return enemy;
         }
 
         return null;
-    }
-
-    public void ReturnToPool(GameObject enemy)
-    {
-        enemy.SetActive(false);
     }
 }

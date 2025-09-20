@@ -2,12 +2,14 @@ using UnityEngine;
 
 public class FlyingShield : MonoBehaviour
 {
-    public float angularSpeed = 250f;
-    public float radius = 1.25f;
-    public Vector3 localAxis = Vector3.up;
-    public Vector3 lookDirection = Vector3.forward;
-    public Vector3 offset = new Vector3(0, 1f, 0);
-    public ParticleSystem sparklesVfx;
+    const float Epsilon = 0.001f;
+    
+    [SerializeField] private float _angularSpeed = 250f;
+    [SerializeField] private float _radius = 1.25f;
+    [SerializeField] private Vector3 _localAxis = Vector3.up;
+    [SerializeField] private Vector3 _lookDirection = Vector3.forward;
+    [SerializeField] private Vector3 _offset = new Vector3(0, 1f, 0);
+    [SerializeField] private ParticleSystem _sparklesVfx;
 
     private Transform _parent;
     private Vector3 _axis;
@@ -24,21 +26,21 @@ public class FlyingShield : MonoBehaviour
             return;
         }
 
-        if (lookDirection.sqrMagnitude < 1e-6f)
+        if (_lookDirection.sqrMagnitude < Epsilon * Epsilon)
         {
             Debug.LogError("FlyingShield: Направление поворота не может быть нулевым вектором!");
             enabled = false;
             return;
         }
 
-        lookDirection.Normalize();
+        _lookDirection.Normalize();
 
-        sparklesVfx.Stop();
+        _sparklesVfx.Stop();
 
-        _axis = _parent.TransformDirection(localAxis);
+        _axis = _parent.TransformDirection(_localAxis);
 
         Vector3 perpendicular = Vector3.Cross(_axis, Vector3.up);
-        if (perpendicular.sqrMagnitude < 1e-6f)
+        if (perpendicular.sqrMagnitude < Epsilon * Epsilon)
         {
             perpendicular = Vector3.Cross(_axis, Vector3.forward);
         }
@@ -46,14 +48,14 @@ public class FlyingShield : MonoBehaviour
         perpendicular.Normalize();
         _initialDirection = perpendicular;
 
-        transform.position = _parent.position + offset + _initialDirection * radius;
+        transform.position = _parent.position + _offset + _initialDirection * _radius;
 
         UpdateRotation();
     }
 
     private void Update()
     {
-        _angle += angularSpeed * Time.deltaTime;
+        _angle += _angularSpeed * Time.deltaTime;
         if (_angle >= 360f)
         {
             _angle -= 360f;
@@ -61,7 +63,7 @@ public class FlyingShield : MonoBehaviour
 
         Quaternion rotation = Quaternion.AngleAxis(_angle, _axis);
         Vector3 currentDirection = rotation * _initialDirection;
-        transform.position = _parent.position + offset + currentDirection * radius;
+        transform.position = _parent.position + _offset + currentDirection * _radius;
 
         UpdateRotation();
     }
@@ -70,7 +72,7 @@ public class FlyingShield : MonoBehaviour
     {
         Vector3 directionToParent = (_parent.position - transform.position).normalized;
         Quaternion baseRotation = Quaternion.LookRotation(directionToParent, _axis.normalized);
-        Quaternion adjustment = Quaternion.FromToRotation(Vector3.forward, lookDirection);
+        Quaternion adjustment = Quaternion.FromToRotation(Vector3.forward, _lookDirection);
         transform.rotation = baseRotation * adjustment;
     }
 
@@ -80,7 +82,7 @@ public class FlyingShield : MonoBehaviour
         if (guidedProjectile != null)
         {
             Destroy(guidedProjectile.gameObject);
-            sparklesVfx.Play();
+            _sparklesVfx.Play();
             return;
         }
 
@@ -88,7 +90,7 @@ public class FlyingShield : MonoBehaviour
         if (cannonProjectile != null)
         {
             Destroy(cannonProjectile.gameObject);
-            sparklesVfx.Play();
+            _sparklesVfx.Play();
             return;
         }
     }

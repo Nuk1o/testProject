@@ -2,32 +2,32 @@
 
 public class Monster : MonoBehaviour
 {
-    public GameObject m_moveTarget;
-    public float m_speed = 0.1f;
-    public int m_maxHP = 30;
-    const float m_reachDistance = 0.3f;
-    public Vector3 translation;
+    private const float ReachDistance = 0.3f;
+    
+    private Vector3 _moveTarget;
+    private float _speed = 0.1f;
+    private int _maxHP = 30;
+
+    private Vector3 _translation;
     private Vector3 _lastPosition;
     private Vector3 _velocity;
     private bool _isActiveShield;
+    private int _hp;
 
     public Vector3 Velocity => _velocity;
+    public int Health => _hp;
 
     public bool IsInvulnerable => _isActiveShield;
 
-    public int m_hp;
 
     void Start()
     {
-        m_hp = m_maxHP;
+        _hp = _maxHP;
     }
 
     void Update()
     {
-        if (m_moveTarget == null)
-            return;
-
-        if (Vector3.Distance(transform.position, m_moveTarget.transform.position) <= m_reachDistance)
+        if (Vector3.Distance(transform.position, _moveTarget) <= ReachDistance)
         {
             gameObject.SetActive(false);
             return;
@@ -36,20 +36,39 @@ public class Monster : MonoBehaviour
 
     public void ResetToDefault()
     {
-        m_hp = m_maxHP;
+        _hp = _maxHP;
     }
 
     private void FixedUpdate()
     {
-        translation = m_moveTarget.transform.position - transform.position;
-        if (translation.magnitude > m_speed)
+        _translation = _moveTarget - transform.position;
+        if (_translation.magnitude > _speed)
         {
-            translation = translation.normalized * m_speed;
+            _translation = _translation.normalized * _speed;
         }
 
-        transform.Translate(translation);
+        transform.Translate(_translation);
         var currentPosition = transform.position;
         _velocity = (currentPosition - _lastPosition) / Time.fixedDeltaTime;
         _lastPosition = currentPosition;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        _hp -= damage;
+        if (_hp < 0)
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
+    public void SetMoveTarget(Vector3 target)
+    {
+        _moveTarget = target;
+    }
+    
+    public void Dead()
+    {
+        gameObject.SetActive(false);
     }
 }
