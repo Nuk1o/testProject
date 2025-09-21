@@ -22,6 +22,7 @@ namespace Towers.Projectiles
 
         public abstract void SetSpeed(float projectileSpeed);
         public abstract void SetState(ETowerState towerState);
+        public abstract void SetTarget(Monster target);
         public abstract void SetTarget(Vector3 target);
     }
 }

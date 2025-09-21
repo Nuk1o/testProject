@@ -1,25 +1,26 @@
 ﻿using UnityEngine;
+using Zenject;
 
 public class Monster : MonoBehaviour
 {
-    private const float ReachDistance = 0.3f;
+    [Inject] private IEnemyService _enemyService;
     
+    private const float ReachDistance = 0.3f;
+
+    [SerializeField] private float _speed = 4f;
+
     private Vector3 _moveTarget;
-    private float _speed = 0.1f;
     private int _maxHP = 30;
 
     private Vector3 _translation;
-    private Vector3 _lastPosition;
     private Vector3 _velocity;
     private bool _isActiveShield;
     private int _hp;
 
     public Vector3 Velocity => _velocity;
     public int Health => _hp;
-
     public bool IsInvulnerable => _isActiveShield;
-
-
+    
     void Start()
     {
         _hp = _maxHP;
@@ -41,16 +42,9 @@ public class Monster : MonoBehaviour
 
     private void FixedUpdate()
     {
-        _translation = _moveTarget - transform.position;
-        if (_translation.magnitude > _speed)
-        {
-            _translation = _translation.normalized * _speed;
-        }
-
-        transform.Translate(_translation);
-        var currentPosition = transform.position;
-        _velocity = (currentPosition - _lastPosition) / Time.fixedDeltaTime;
-        _lastPosition = currentPosition;
+        var direction = (_moveTarget - transform.position).normalized;
+        _velocity = direction * _speed;
+        transform.Translate(_velocity * Time.fixedDeltaTime);
     }
 
     public void TakeDamage(int damage)
@@ -70,5 +64,9 @@ public class Monster : MonoBehaviour
     public void Dead()
     {
         gameObject.SetActive(false);
+    }
+    private void OnDisable()
+    {
+        _enemyService.ReturnToPool(this);
     }
 }

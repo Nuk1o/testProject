@@ -1,31 +1,20 @@
-﻿using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
+using Zenject;
 
 public class Spawner : MonoBehaviour
 {
+    [Inject] private IEnemyService _enemyService;
+    
     [SerializeField] private float _spawnInterval = 3f;
     [SerializeField] private GameObject _moveTarget;
-    [SerializeField] private Monster _enemyPrefab;
-    [SerializeField] private int _poolSize = 10;
 
     private float _lastSpawnTime = -1f;
-    private readonly List<Monster> _enemyPool = new List<Monster>();
-
-    private void Awake()
-    {
-        for (int i = 0; i < _poolSize; i++)
-        {
-            var enemy = Instantiate(_enemyPrefab);
-            enemy.gameObject.SetActive(false);
-            _enemyPool.Add(enemy);
-        }
-    }
 
     private void Update()
     {
         if (Time.time < _lastSpawnTime + _spawnInterval) return;
         
-        Monster enemy = GetEnemyFromPool();
+        var enemy = _enemyService.GetFreeEnemy();
         if (enemy != null)
         {
             enemy.ResetToDefault();
@@ -35,16 +24,5 @@ public class Spawner : MonoBehaviour
         }
         
         _lastSpawnTime = Time.time;
-    }
-
-    private Monster GetEnemyFromPool()
-    {
-        foreach (var enemy in _enemyPool)
-        {
-            if (!enemy.gameObject.activeInHierarchy)
-                return enemy;
-        }
-
-        return null;
     }
 }

@@ -5,11 +5,11 @@ using UnityEngine;
 public class GuidedProjectile : BaseProjectile
 {
     private float _speed;
-    private Vector3 _target;
+    private Monster _target;
 
     void Update()
     {
-        var translation = _target - transform.position;
+        var translation = _target.transform.position - transform.position;
         if (translation.magnitude > _speed)
         {
             translation = translation.normalized * _speed;
@@ -23,9 +23,13 @@ public class GuidedProjectile : BaseProjectile
         _speed = projectileSpeed;
     }
 
-    public override void SetTarget(Vector3 target)
+    public override void SetTarget(Monster target)
     {
         _target = target;
+    }
+
+    public override void SetTarget(Vector3 target)
+    {
     }
 
     public override void SetState(ETowerState towerState)

@@ -26,9 +26,9 @@ public class CannonProjectile : BaseProjectile
                 {
                     Vector3 startPos = transform.position;
                     
-                    float dx = _targetPosition.x - startPos.x;
-                    float dz = _targetPosition.z - startPos.z;
-                    float dy = _targetPosition.y - startPos.y;
+                    var dx = _targetPosition.x - startPos.x;
+                    var dz = _targetPosition.z - startPos.z;
+                    var dy = _targetPosition.y - startPos.y;
 
                     _currentVx = dx / _flightTime;
                     _currentVz = dz / _flightTime;
@@ -39,7 +39,7 @@ public class CannonProjectile : BaseProjectile
 
                 _currentVy -= _gravity * Time.fixedDeltaTime;
                 
-                Vector3 pos = transform.position;
+                var pos = transform.position;
                 pos.x += _currentVx * Time.fixedDeltaTime;
                 pos.y += _currentVy * Time.fixedDeltaTime;
                 pos.z += _currentVz * Time.fixedDeltaTime;
@@ -57,9 +57,13 @@ public class CannonProjectile : BaseProjectile
     {
         _towerState = towerState;
     }
-
+    
     public override void SetTarget(Vector3 target)
     {
         _targetPosition = target;
+    }
+
+    public override void SetTarget(Monster target)
+    {
     }
 }
